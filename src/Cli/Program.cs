@@ -1,51 +1,38 @@
 ﻿
-using System.Runtime.InteropServices;
+using Core;
 using System.Text;
 using System.Text.Json;
+using System.Text.Encodings.Web;
 
 Console.OutputEncoding = Encoding.UTF8;
 
-var info = new
-{
-    Student = "Жук Веніамін",
-    Group = "ФЕІ-34",
-    OS = RuntimeInformation.OSDescription,
-    OSVersion = Environment.OSVersion.ToString(),
-    Architecture = RuntimeInformation.ProcessArchitecture.ToString(),
-    DotNetVersion = Environment.Version.ToString(),
-    Runtime = RuntimeInformation.FrameworkDescription,
-    RID = RuntimeInformation.RuntimeIdentifier,
-    BaseDirectory = AppContext.BaseDirectory,
-    CurrentDirectory = Environment.CurrentDirectory,
-    Domain = "Бібліотека",
-    Entities = new[] { "Book", "BookCopy", "Reader", "Loan" },
-    Purpose = "Облік видачі та повернення книг."
-};
+EnvironmentReport report = EnvironmentInfo.Collect();
 
 if (args.Contains("--json"))
 {
-    Console.WriteLine(JsonSerializer.Serialize(info, new JsonSerializerOptions
-    {
-        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
-    }));
+    Console.WriteLine(JsonSerializer.Serialize(report,
+        new JsonSerializerOptions
+        {
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+        }));
 }
 else
 {
-    Console.WriteLine("CrossApp – практикум з кросплатформного програмування");
-    Console.WriteLine($"Студент: {info.Student}, група {info.Group}");
+    Console.WriteLine("CrossApp – інформація про середовище");
+    Console.WriteLine("Студент: Жук Веніамін, група ФЕІ-34");
     Console.WriteLine(new string('-', 60));
 
-    Console.WriteLine($"ОС: {info.OS}");
-    Console.WriteLine($"Версія ОС: {info.OSVersion}");
-    Console.WriteLine($"Архітектура процесу: {info.Architecture}");
-    Console.WriteLine($"Версія .NET (CLR): {info.DotNetVersion}");
-    Console.WriteLine($"Runtime: {info.Runtime}");
-    Console.WriteLine($"RID: {info.RID}");
-    Console.WriteLine($"Каталог застосунку: {info.BaseDirectory}");
-    Console.WriteLine($"Поточний каталог: {info.CurrentDirectory}");
-
+    Console.WriteLine($"ОС: {report.OsDescription}");
+    Console.WriteLine($"Версія ОС: {report.OsVersion}");
+    Console.WriteLine($"Runtime: {report.FrameworkDescription}");
+    Console.WriteLine($"Версія .NET: {report.DotNetVersion}");
+    Console.WriteLine($"Архітектура: {report.ProcessArchitecture}");
+    Console.WriteLine($"RID (визначено): {report.DetectedRid}");
+    Console.WriteLine($"RID (від .NET): {report.ReportedRid}");
+    Console.WriteLine($"Каталог застосунку: {report.BaseDirectory}");
+    Console.WriteLine($"Поточний каталог: {report.CurrentDirectory}");
+    Console.WriteLine($"Build target: {report.BuildNote}");
     Console.WriteLine(new string('-', 60));
-    Console.WriteLine($"Предметна область: {info.Domain}");
-    Console.WriteLine($"Сутності: {string.Join(", ", info.Entities)}");
-    Console.WriteLine($"Призначення: {info.Purpose}");
+    Console.WriteLine("Предметна область: Бібліотека");
+    Console.WriteLine("Сутності: Book, BookCopy, Reader, Loan");
 }

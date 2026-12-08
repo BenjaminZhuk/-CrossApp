@@ -63,3 +63,71 @@ dotnet publish src/Cli -c Release -r linux-x64 --self-contained true
 - Реалізовано підтримку аргументу --json.
 - Виконано self-contained публікацію для Windows та Linux.
 - Проведено порівняння розмірів опублікованих версій.
+
+
+
+## Лабораторна робота №2
+
+Створено бібліотеку Core та підключено її до Cli
+за допомогою ProjectReference.
+
+### Структура проєкту
+
+    src/
+    ├── Core/
+    │   ├── Core.csproj
+    │   ├── EnvironmentInfo.cs
+    │   └── EnvironmentReport.cs
+    └── Cli/
+        ├── Cli.csproj
+        └── Program.cs
+
+Напрямок залежності: Cli → Core.
+
+Core відповідає за отримання інформації про середовище,
+а Cli — за форматування та виведення результатів.
+
+### Multi-targeting
+
+Бібліотека Core підтримує net8.0 та net10.0.
+Консольний застосунок Cli використовує net10.0.
+Реалізовано та перевірено умовну компіляцію.
+
+### Компіляція та запуск
+
+    dotnet build
+    dotnet run --project src/Cli
+    dotnet run --project src/Cli -- --json
+
+### Публікація
+
+    dotnet publish src/Cli -c Release -r win-x64 --self-contained true -o src/Cli/bin/publish/self-contained
+    dotnet publish src/Cli -c Release -r win-x64 --self-contained false -o src/Cli/bin/publish/framework-dependent
+    dotnet publish src/Cli -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o src/Cli/bin/publish/single-file
+    dotnet publish src/Cli -c Release -r win-x64 --self-contained true -p:PublishTrimmed=true -o src/Cli/bin/publish/trimmed
+
+### Результати порівняння публікацій
+
+| RID | Режим | Розмір, МіБ | Файлів | Потрібен Runtime |
+|---|---|---:|---:|---|
+| win-x64 | Self-contained | 76.89 | 194 | Ні |
+| win-x64 | Framework-dependent | 0.19 | 7 | Так |
+| win-x64 | SingleFile | 70.17 | 3 | Ні |
+| win-x64 | Trimmed | 19.56 | 35 | Ні |
+
+Self-contained містить середовище виконання .NET.
+Framework-dependent потребує встановленого .NET Runtime.
+
+SingleFile об'єднує компоненти застосунку.
+Trimmed видаляє невикористаний код.
+
+Під час експерименту з PublishTrimmed отримано два
+попередження IL2026. Запуск у режимі JSON спричинив
+InvalidOperationException через вимкнення серіалізації
+на основі рефлексії.
+
+### Запланована структура Core
+
+- Core/Dto — типи передачі даних.
+- Core/Domain — доменні сутності.
+- Core/Storage — реалізації сховищ.
