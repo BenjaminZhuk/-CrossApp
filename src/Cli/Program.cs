@@ -1,11 +1,30 @@
-﻿
+﻿using Cli;
 using Core;
 using Core.Dto;
 using Core.Import;
 using System.Text;
 using System.Text.Json;
 
+
 Console.OutputEncoding = Encoding.UTF8;
+
+if (args.Contains("--loan-limit"))
+{
+    LoanLimitDemo.Run();
+    return 0;
+}
+
+if (args.Contains("--import-domain"))
+{
+    ImportDomainDemo.Run();
+    return 0;
+}
+
+if (args.Contains("--domain"))
+{
+    DomainDemo.Run();
+    return 0;
+}
 
 // Інформація про середовище з попередніх лабораторних
 if (args.Contains("--info") || args.Contains("--json"))
