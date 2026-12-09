@@ -131,3 +131,54 @@ InvalidOperationException через вимкнення серіалізації
 - Core/Dto — типи передачі даних.
 - Core/Domain — доменні сутності.
 - Core/Storage — реалізації сховищ.
+
+
+## Лабораторна робота №3
+
+Базові типи домену: records, pattern matching, імпорт CSV/JSON.
+
+### Реалізовано
+
+- BookDto — представлення даних книги.
+- ReaderDto — представлення даних читача.
+- ImportResult<T> — результат імпорту та список помилок.
+- BookCsvImporter — імпорт книг із CSV.
+- BookJsonImporter — імпорт книг із JSON.
+- MixedCsvImporter — імпорт книг та читачів.
+- Pattern matching для перевірки даних.
+- Nullable reference types.
+- Статистику імпорту.
+- Обробку помилкових записів.
+
+### Формат CSV
+
+- Роздільник: крапка з комою.
+- Кодування: UTF-8.
+- Заголовок: id;isbn;title;year.
+- Для змішаного імпорту: префікси B та R.
+- Для числових значень: InvariantCulture.
+
+### Команди запуску
+
+    dotnet build
+    dotnet run --project src/Cli -f net10.0
+    dotnet run --project src/Cli -f net10.0 -- data/valid.csv
+    dotnet run --project src/Cli -f net10.0 -- data/missing.csv
+    dotnet run --project src/Cli -f net10.0 -- data/sample.json
+    dotnet run --project src/Cli -f net10.0 -- data/mixed.csv --mixed
+
+### Результати тестування
+
+| Файл | Прийнято | Пропущено | Помилки |
+|---|---:|---:|---:|
+| sample.csv | 10 | 3 | 23.08% |
+| valid.csv | 10 | 0 | 0% |
+| sample.json | 3 | 2 | 40% |
+| mixed.csv | 6 | 2 | 25% |
+
+У змішаному файлі успішно імпортовано
+3 книги та 3 читачів.
+
+Логіку імпорту винесено до Core/Import.
+Типи даних розміщено в Core/Dto.
+Консольний застосунок відповідає за виведення результатів.
